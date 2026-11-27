@@ -141,15 +141,15 @@ def get_split_stimuli(*, subject: str, pool: str, name: str, ood_types=None):
     dataset_initialize(DATA_DIR)
     sub = load_subject(subject)
 
-    # TODO 1. get the file names for this split (train_names, test_names)
+    # get the file names for this split (train_names, test_names)
     train_ids, test_ids = get_train_test_ids(name, pool=pool, ood_types=ood_types)
 
-    # TODO 2. lookup table image_name -> stim_idx from sub.metadata (drop duplicates first, each image appears once per presentation)
+    # lookup table image_name -> stim_idx from sub.metadata (drop duplicates first, each image appears once per presentation)
     table = sub.metadata[["image_name", "stim_idx"]]
     table = table.drop_duplicates()
     lookup = dict(zip(table["image_name"], table["stim_idx"]))
 
-    # TODO 3. translate train_names and test_names using the table 
+    # translate train_names and test_names using the table 
     train = [lookup[name] for name in train_ids]
     test = [lookup[name] for name in test_ids]
 
