@@ -88,6 +88,14 @@ spectra_cross = compute_cross_individual_spectra(
     randomized=True,
 )
 
+# %% p-values
+print("ranks:", spectra_within["rank"].values.round(0))
+for label, spectra in (("within", spectra_within), ("between", spectra_cross)):
+    mean = spectra.mean("fold")
+    p = (mean["covariance (permuted)"] >= mean["covariance"]).mean("permutation")
+    print(label)
+    print(p.to_pandas().T.round(4))
+
 # %% plot spectra
 fig, axes = plt.subplots(figsize=(5.5, 3), ncols=2, sharex=True, sharey=True)
 
