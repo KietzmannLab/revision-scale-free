@@ -14,8 +14,8 @@ generalization tests and an NSD control. The analysis pipeline is unchanged.
 | 3.2 (orig. Fig 5) | `visual_regions_laion.py` |
 | 3.3 (orig. Fig 4) | `cross_correlations_laion.py` |
 | 4.1–4.3, 7.1 | `general_region_laion_generalization.py {tau, cluster, ood}` |
-| XY | `general_region_nsd_b3_matched.py` |
-| XY | `general_region_nsd_b3_full.py` |
+| 7.3 | `general_region_nsd_b3_matched.py` |
+| 7.3 | `general_region_nsd_b3_full.py` |
 
 
 
