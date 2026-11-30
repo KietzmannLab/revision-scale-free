@@ -155,7 +155,7 @@ for roi, axes_within_, axes_cross_ in zip(
         palette="crest",
         hue="individual",
         hue_order=list(reversed(range(len(SUBJECTS)))),
-        hue_labels=[SUBJECTS[subject] for subject in reversed(range(len(SUBJECTS)))],
+        hue_labels=[f"{int(SUBJECTS[subject][4:])}" for subject in reversed(range(len(SUBJECTS)))],
         marker="s",
         hide_insignificant=True,
         null_quantile=0.99,
@@ -170,7 +170,7 @@ for roi, axes_within_, axes_cross_ in zip(
         hue_reference=REFERENCE_SUBJECT,
         hue_order=list(reversed(range(len(SUBJECTS)))),
         hue_labels=[
-            f"{SUBJECTS[subject]}*" if subject == REFERENCE_SUBJECT else SUBJECTS[subject]
+            f"{int(SUBJECTS[subject][4:])}*" if subject == REFERENCE_SUBJECT else f"{int(SUBJECTS[subject][4:])}"
             for subject in reversed(range(len(SUBJECTS)))
         ],
         marker=None,
@@ -222,7 +222,7 @@ subfigures[1].supylabel(
 )
 subfigures[0].suptitle("within-subject", ha="center")
 subfigures[1].suptitle(
-    f"between-subject, relative to {SUBJECTS[REFERENCE_SUBJECT]}",
+    f"between-subject, relative to subject {int(SUBJECTS[REFERENCE_SUBJECT][4:])}",
     ha="center",
 )
 
@@ -233,6 +233,13 @@ for subfigure in subfigures:
 fig.savefig(FIGURES_HOME / "visual_regions_laion_perm=5000.pdf")
 fig.savefig(FIGURES_HOME / "visual_regions_laion_perm=5000.png", dpi=150)
 
+
+for roi in ROIS_VISUAL:
+    for name, spectra in (("within", spectra_within[roi]), ("between", spectra_cross[roi])):
+        mean = spectra.mean("fold")
+        p = (mean["covariance (permuted)"] >= mean["covariance"]).mean("permutation")
+        print(roi, name)
+        print(p.squeeze().to_pandas().T.round(4))
 
 # %% [markdown]
 # ## plot between-region-spectra

@@ -2,6 +2,7 @@
 import matplotlib
 matplotlib.use("Agg")
 
+import sys
 from pathlib import Path
 
 import laion_fmri.splits as splits
@@ -28,7 +29,8 @@ REFERENCE_SUBJECT = 0
 FIGURES_HOME = Path.cwd().parent / "figures-laion"
 FIGURES_HOME.mkdir(exist_ok=True, parents=True)
 
-METHOD = "ood"          # "tau", "cluster", "random" or "ood"
+# method can be given on the command line: python script.py tau
+METHOD = sys.argv[1] if len(sys.argv) > 1 else "ood"   # "tau", "cluster", "random" or "ood"
 N_PERMUTATIONS = 5000     # 10 for testing, 5000 for the final run
 
 METHOD_LABELS = {
@@ -48,6 +50,19 @@ SPLIT_NAMES = {
 OOD_TYPES = [None, *splits.list_ood_types(), ["illusion-classic", "illusion-natural"]]
 
 sns.set_theme(context="paper", style="ticks", rc=JOURNAL_MATPLOTLIBRC)
+
+
+def short(subject):
+    """'sub-01' -> '1' (subject given as index into SUBJECTS)."""
+    return f"{int(SUBJECTS[subject][4:])}"
+
+
+def p_table(spectra):
+    """p-value per subject (columns) and rank bin (rows)."""
+    mean = spectra.mean("fold")
+    p = (mean["covariance (permuted)"] >= mean["covariance"]).mean("permutation")
+    return p.to_pandas().T.round(4)
+
 
 # ------- load datasets (once)
 datasets = {
@@ -120,6 +135,12 @@ def make_figure(ood_type=None):
         randomized=True,
     )
 
+    # p-values per subject (columns 0-4 = sub-01, 03, 05, 06, 07)
+    print(f"=== {METHOD} {label}: within (p < 0.001 significant)", flush=True)
+    print(p_table(spectra_within), flush=True)
+    print(f"=== {METHOD} {label}: between (p < 0.001 significant)", flush=True)
+    print(p_table(spectra_cross), flush=True)
+
     # plot
     fig, axes = plt.subplots(figsize=(5.5, 3), ncols=2, sharex=True, sharey=True)
 
@@ -139,7 +160,7 @@ def make_figure(ood_type=None):
         hue="individual",
         palette="crest",
         hue_order=list(reversed(range(len(SUBJECTS)))),
-        hue_labels=[SUBJECTS[subject] for subject in reversed(range(len(SUBJECTS)))],
+        hue_labels=[short(subject) for subject in reversed(range(len(SUBJECTS)))],
         marker="s",
         hide_insignificant=True,
         null_quantile=0.999,
@@ -158,14 +179,14 @@ def make_figure(ood_type=None):
         hue_reference=REFERENCE_SUBJECT,
         hue_order=list(reversed(range(len(SUBJECTS)))),
         hue_labels=[
-            f"{SUBJECTS[subject]}*" if subject == REFERENCE_SUBJECT else SUBJECTS[subject]
+            f"{short(subject)}*" if subject == REFERENCE_SUBJECT else short(subject)
             for subject in reversed(range(len(SUBJECTS)))
         ],
         marker=None,
         hide_insignificant=True,
         null_quantile=0.999,
     )
-    ax.set_title(f"between-subject,\nrelative to subject {SUBJECTS[REFERENCE_SUBJECT]}")
+    ax.set_title(f"between-subject,\nrelative to subject {short(REFERENCE_SUBJECT)}")
     ax.set_ylabel("cross-covariance")
     ax.set_xlabel("rank")
     if METHOD != "ood":
@@ -173,7 +194,7 @@ def make_figure(ood_type=None):
         ax.text(
             s="number of\nshared images",
             x=len(shared_stimuli),
-            y=2e-9,
+            y=5e-6,
             fontsize="xx-small",
             ha="center",
             va="bottom",

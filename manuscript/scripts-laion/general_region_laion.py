@@ -110,7 +110,7 @@ plot_spectra(
     hue="individual",
     palette="crest",
     hue_order=list(reversed(range(len(SUBJECTS)))),
-    hue_labels=[SUBJECTS[subject] for subject in reversed(range(len(SUBJECTS)))],
+    hue_labels=[f"{int(SUBJECTS[subject][4:])}" for subject in reversed(range(len(SUBJECTS)))],
     marker="s",
     hide_insignificant=True,
     null_quantile=0.999,
@@ -133,7 +133,7 @@ plot_spectra(
     hue_reference=REFERENCE_SUBJECT,
     hue_order=list(reversed(range(len(SUBJECTS)))),
     hue_labels=[
-         f"{SUBJECTS[subject]}*" if subject == REFERENCE_SUBJECT else SUBJECTS[subject]
+        f"{int(SUBJECTS[subject][4:])}*" if subject == REFERENCE_SUBJECT else f"{int(SUBJECTS[subject][4:])}"
         for subject in reversed(range(len(SUBJECTS)))
     ],
     marker=None,
@@ -141,7 +141,7 @@ plot_spectra(
     null_quantile=0.999,
 )
 ax.set_title(
-    f"between-subject,\nrelative to subject {SUBJECTS[REFERENCE_SUBJECT]}",
+    f"between-subject,\nrelative to subject {int(SUBJECTS[REFERENCE_SUBJECT][4:])}",
 )
 ax.set_ylabel("cross-covariance")
 ax.set_xlabel("rank")
@@ -149,7 +149,7 @@ ax.axvline(len(shared_stimuli), ls="--", c="gray", lw=0.5, ymax=0.45)
 ax.text(
     s="number of\nshared images",
     x=len(shared_stimuli),
-    y=2e-9,
+    y=5e-6,
     fontsize="xx-small",
     ha="center",
     va="bottom",
@@ -177,6 +177,17 @@ ax.set_yticks(
 
 fig.savefig(FIGURES_HOME / "general_laion.pdf")
 fig.savefig(FIGURES_HOME / "general_laion.png", dpi=150)
+
+print(spectra_within["rank"].values)
+
+mean = spectra_within.mean("fold")
+p = (mean["covariance (permuted)"] >= mean["covariance"]).mean("permutation")
+print(p.to_pandas().T.round(4))
+
+mean_cross = spectra_cross.mean("fold")
+p_cross = (mean_cross["covariance (permuted)"] >= mean_cross["covariance"]).mean("permutation")
+print(p_cross.to_pandas().T.round(4))
+
 #svg = skunk.insert(
 #    {
 #        "human": f"{FIGURES_HOME}/human.svg",
