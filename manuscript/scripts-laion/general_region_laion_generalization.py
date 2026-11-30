@@ -29,7 +29,7 @@ REFERENCE_SUBJECT = 0
 FIGURES_HOME = Path.cwd().parent / "figures-laion"
 FIGURES_HOME.mkdir(exist_ok=True, parents=True)
 
-# method can be given on the command line: python script.py tau
+
 METHOD = sys.argv[1] if len(sys.argv) > 1 else "ood"   # "tau", "cluster", "random" or "ood"
 N_PERMUTATIONS = 5000     # 10 for testing, 5000 for the final run
 

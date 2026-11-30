@@ -8,7 +8,7 @@ import numpy as np
 import seaborn as sns
 from matplotlib import pyplot as plt
 
-# NEW: only load the two ROI sources that exist locally (before any NSD loading!)
+
 import bonner.datasets.allen2021_natural_scenes._data as nsd_data
 nsd_data.ROI_SOURCES = {"surface": ("prf-visualrois", "nsdgeneral")}
 
@@ -49,7 +49,7 @@ datasets = {
     for subject in SUBJECTS
 }
 
-# NEW: within-subject, randomly subsample to LAION's image count
+
 rng = np.random.default_rng(SEED)
 datasets_within = {}
 for subject, dataset in datasets.items():
@@ -84,6 +84,14 @@ spectra_cross = compute_cross_individual_spectra(
     n_permutations=N_PERMUTATIONS,
     randomized=True,
 )
+
+# %% p-values
+print("ranks:", spectra_within["rank"].values.round(0))
+for label, spectra in (("within", spectra_within), ("between", spectra_cross)):
+    mean = spectra.mean("fold")
+    p = (mean["covariance (permuted)"] >= mean["covariance"]).mean("permutation")
+    print(label)
+    print(p.to_pandas().T.round(4))
 
 # %% plot spectra
 fig, axes = plt.subplots(figsize=(5.5, 3), ncols=2, sharex=True, sharey=True)
